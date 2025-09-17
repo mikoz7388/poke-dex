@@ -8,8 +8,7 @@ export default async function Home({
   const page = parseInt((await searchParams).page || "1", 10);
   return (
     <>
-      <h1>Header</h1>
-      <div className="font-sans p-8 pb-20 gap-16 sm:p-20">
+      <div className="font-sans p-4 sm:p-8">
         <main className="flex flex-col gap-[32px] row-start-2 ">
           <PokemonsGridContainer page={page} />
         </main>
