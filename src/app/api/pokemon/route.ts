@@ -28,8 +28,16 @@ export async function GET(req: NextRequest) {
       const pokeData = await pokeRes.json();
       return {
         name: pokemon.name,
-        image: pokeData.sprites.front_default,
         id: pokeData.id,
+        sprites: {
+          front_default: pokeData.sprites.front_default,
+          other: {
+            "official-artwork": {
+              front_default:
+                pokeData.sprites.other?.["official-artwork"]?.front_default,
+            },
+          },
+        },
       };
     })
   );
