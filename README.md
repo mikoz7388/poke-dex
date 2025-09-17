@@ -26,7 +26,7 @@ Nowoczesna aplikacja Pokemon zbudowana w Next.js 15 z wykorzystaniem PokeAPI. Ap
 1. **Sklonuj repozytorium**
 
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/mikoz7388/poke-dex
    cd pokemon-app
    ```
 
@@ -321,7 +321,7 @@ Modern Pokemon application built with Next.js 15 using PokeAPI. The app offers b
 1. **Clone the repository**
 
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/mikoz7388/poke-dex
    cd pokemon-app
    ```
 
