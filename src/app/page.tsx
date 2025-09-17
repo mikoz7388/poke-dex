@@ -1,7 +1,19 @@
-export default function Home() {
+import { PokemonsGridContainer } from "@/components/pokemons-grid-container";
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ page: string | undefined }>;
+}) {
+  const page = parseInt((await searchParams).page || "1", 10);
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start"></main>
-    </div>
+    <>
+      <h1>Header</h1>
+      <div className="font-sans p-8 pb-20 gap-16 sm:p-20">
+        <main className="flex flex-col gap-[32px] row-start-2 ">
+          <PokemonsGridContainer page={page} />
+        </main>
+      </div>
+    </>
   );
 }
