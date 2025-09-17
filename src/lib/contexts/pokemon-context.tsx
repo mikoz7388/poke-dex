@@ -1,8 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode } from "react";
-import { SearchResult } from "@/lib/api/pokemonSearch";
-import { Pokemon } from "@/lib/api/pokemon";
+import { SearchResult, PokemonListItem } from "@/lib/types/api";
 
 interface PokemonContextType {
   selectedPokemon: SearchResult | null;
@@ -31,12 +30,13 @@ export function usePokemonContext() {
   return context;
 }
 
-export function pokemonToSearchResult(pokemon: Pokemon): SearchResult {
+export function pokemonToSearchResult(pokemon: PokemonListItem): SearchResult {
   return {
     id: pokemon.id,
     name: pokemon.name,
     image:
       pokemon.sprites?.front_default ||
-      pokemon.sprites?.other?.["official-artwork"]?.front_default,
+      pokemon.sprites?.other?.["official-artwork"]?.front_default ||
+      undefined,
   };
 }

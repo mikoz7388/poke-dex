@@ -1,56 +1,11 @@
-export interface PokemonAbility {
-  ability: {
-    name: string;
-    url: string;
-  };
-  is_hidden: boolean;
-  slot: number;
-}
-
-export interface PokemonStat {
-  base_stat: number;
-  effort: number;
-  stat: {
-    name: string;
-    url: string;
-  };
-}
-
-export interface PokemonType {
-  slot: number;
-  type: {
-    name: string;
-    url: string;
-  };
-}
-
-export interface Pokemon {
-  id: number;
-  name: string;
-  sprites: {
-    front_default: string;
-    other: {
-      "official-artwork": {
-        front_default: string;
-      };
-    };
-  };
-}
-
-export interface PokemonDetails extends Pokemon {
-  height: number;
-  weight: number;
-  abilities: PokemonAbility[];
-  stats: PokemonStat[];
-  types: PokemonType[];
-}
-
-export interface PokemonApiResponse {
-  page: number;
-  pokemons: Pokemon[];
-  total: number;
-  totalPages: number;
-}
+import {
+  PokemonDetails,
+  PokemonListItem,
+  ApiResponse,
+  PaginatedResponse,
+  SearchResult,
+  PokemonSearchOptions,
+} from "@/lib/types/api";
 
 function getBaseUrl(): string {
   return typeof window === "undefined"
@@ -68,7 +23,7 @@ function getBaseUrl(): string {
 export async function getPokemonsByPage(
   page: number = 1,
   revalidateTime: number = 60 * 60
-): Promise<PokemonApiResponse> {
+): Promise<ApiResponse<PaginatedResponse<PokemonListItem>>> {
   const baseUrl = getBaseUrl();
 
   try {
@@ -87,7 +42,15 @@ export async function getPokemonsByPage(
       );
     }
 
-    return await response.json();
+    const result = await response.json();
+
+    if (result.status === 200 && result.data) {
+      return result;
+    } else if (result.error) {
+      throw new Error(`API error: ${result.error}`);
+    }
+
+    throw new Error("Unexpected API response format");
   } catch (error) {
     console.error(`Error fetching Pokemon page ${page}:`, error);
     throw new Error(
@@ -133,9 +96,60 @@ export async function getPokemonDetails(
       throw new Error(`API error ${res.status}: ${res.statusText}`);
     }
 
-    return await res.json();
+    const response = await res.json();
+
+    if (response.status === 200 && response.data) {
+      return response.data;
+    } else if (response.error) {
+      console.error(`API error: ${response.error}`);
+      return null;
+    }
+
+    throw new Error("Unexpected API response format");
   } catch (error) {
     console.error(`Failed to fetch pokemon "${slug}":`, error);
     return null;
+  }
+}
+
+/**
+ * Search Pokemon using the API
+ * @param query - Search query string
+ * @param options - Search options
+ * @returns Promise with search results
+ */
+export async function searchPokemon(
+  query: string,
+  options: PokemonSearchOptions = {}
+): Promise<SearchResult[]> {
+  const { minQueryLength = 2, maxResults = 10 } = options;
+
+  if (query.trim().length < minQueryLength) {
+    return [];
+  }
+
+  const baseUrl = getBaseUrl();
+
+  try {
+    const response = await fetch(
+      `${baseUrl}/api/pokemon/search?q=${encodeURIComponent(query.trim())}`
+    );
+
+    if (!response.ok) {
+      throw new Error(`Search failed: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+
+    if (result.status === 200 && result.data) {
+      return result.data.results.slice(0, maxResults);
+    } else if (result.error) {
+      throw new Error(`API error: ${result.error}`);
+    }
+
+    throw new Error("Unexpected API response format");
+  } catch (error) {
+    console.error("Pokemon search error:", error);
+    throw error;
   }
 }

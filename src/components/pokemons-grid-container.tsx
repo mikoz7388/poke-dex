@@ -9,7 +9,18 @@ export async function PokemonsGridContainer({ page }: { page: number }) {
     console.error("Error fetching initial data:", error);
     return (
       <PokemonsGrid
-        initialData={{ pokemons: [], page: 1, total: 0, totalPages: 1 }}
+        initialData={{
+          status: 200,
+          data: {
+            data: [],
+            pagination: {
+              page: 1,
+              total: 0,
+              totalPages: 1,
+              pageSize: 0,
+            },
+          },
+        }}
       />
     );
   }

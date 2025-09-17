@@ -1,10 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useDebounce } from "@/lib/hooks/useDebounce";
-import {
-  searchPokemon,
-  SearchResult,
-  PokemonSearchOptions,
-} from "@/lib/api/pokemonSearch";
+import { searchPokemon } from "@/lib/api/pokemon";
+import { SearchResult, PokemonSearchOptions } from "@/lib/types/api";
 
 interface UsePokemonSearchOptions extends PokemonSearchOptions {
   debounceDelay?: number;
@@ -42,9 +39,12 @@ export function usePokemonSearch(options: UsePokemonSearchOptions = {}) {
           minQueryLength,
           maxResults,
         });
+
         setResults(searchResults);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Search failed");
+        const errorMessage =
+          err instanceof Error ? err.message : "Search failed";
+        setError(errorMessage);
         setResults([]);
       } finally {
         setIsLoading(false);

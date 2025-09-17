@@ -20,7 +20,7 @@ import {
 import { Check, ChevronsUpDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePokemonSearch } from "@/lib/hooks/usePokemonSearch";
-import { SearchResult } from "@/lib/api/pokemonSearch";
+import { SearchResult } from "@/lib/types/api";
 import { usePokemonContext } from "@/lib/contexts/pokemon-context";
 
 interface SearchBarProps {

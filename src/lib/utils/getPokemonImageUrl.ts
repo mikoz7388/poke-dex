@@ -1,7 +1,7 @@
-import { Pokemon } from "@/lib/api/pokemon";
+import { PokemonListItem } from "@/lib/types/api";
 
 export function getPokemonImageUrl(
-  pokemon: Pokemon | null | undefined
+  pokemon: PokemonListItem | null | undefined
 ): string {
   if (!pokemon) {
     return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png";

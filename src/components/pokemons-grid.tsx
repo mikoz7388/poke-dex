@@ -9,28 +9,30 @@ import {
   PaginationEllipsis,
   PaginationItem,
 } from "./ui/pagination";
+import { getPokemonsByPage } from "@/lib/api/pokemon";
 import {
-  Pokemon,
-  getPokemonsByPage,
-  PokemonApiResponse,
-} from "@/lib/api/pokemon";
+  PokemonListItem,
+  ApiResponse,
+  PaginatedResponse,
+} from "@/lib/types/api";
 import { Button } from "./ui/button";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 
 export function PokemonsGrid({
   initialData,
 }: {
-  initialData: PokemonApiResponse;
+  initialData: ApiResponse<PaginatedResponse<PokemonListItem>>;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [data, setData] = useState<PokemonApiResponse>(initialData);
+  const [data, setData] =
+    useState<ApiResponse<PaginatedResponse<PokemonListItem>>>(initialData);
   const [loading, setLoading] = useState(false);
 
-  const page = data?.page || 1;
-  const totalPages = data?.totalPages || 1;
-  const pokemons = data?.pokemons || [];
+  const page = data?.data?.pagination?.page || 1;
+  const totalPages = data?.data?.pagination?.totalPages || 1;
+  const pokemons = data?.data?.data || [];
 
   const handlePageChange = async (newPage: number) => {
     if (newPage < 1 || newPage > totalPages || newPage === page) return;
@@ -135,7 +137,7 @@ export function PokemonsGrid({
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         )}
-        {pokemons.map((pokemon: Pokemon) => (
+        {pokemons.map((pokemon: PokemonListItem) => (
           <PokemonCard key={pokemon.id} pokemon={pokemon} />
         ))}
       </div>

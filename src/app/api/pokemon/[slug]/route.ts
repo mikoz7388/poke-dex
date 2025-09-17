@@ -1,46 +1,46 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { pokeApiService } from "@/lib/services/pokeapi";
+import { createApiResponse, createApiError } from "@/lib/utils/api";
+import { ERROR_MESSAGES, HTTP_STATUS } from "@/lib/constants/api";
 
-export async function GET(
+async function getPokemonDetailsHandler(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
-  const { slug } = await params;
-
   try {
-    const pokeApiUrl = `https://pokeapi.co/api/v2/pokemon/${slug}`;
-    const res = await fetch(pokeApiUrl, { cache: "force-cache" });
+    const { slug } = await params;
 
-    if (!res.ok) {
-      return NextResponse.json({ error: "Pokemon not found" }, { status: 404 });
+    if (!slug || slug.trim().length === 0) {
+      return createApiError(
+        "Pokemon identifier is required",
+        HTTP_STATUS.BAD_REQUEST
+      );
     }
 
-    const pokemonData = await res.json();
+    const result = await pokeApiService.getPokemonDetails(slug);
 
-    const pokemon = {
-      id: pokemonData.id,
-      name: pokemonData.name,
-      height: pokemonData.height,
-      weight: pokemonData.weight,
-      types: pokemonData.types,
-      abilities: pokemonData.abilities,
-      stats: pokemonData.stats,
-      sprites: {
-        front_default: pokemonData.sprites.front_default,
-        other: {
-          "official-artwork": {
-            front_default:
-              pokemonData.sprites.other?.["official-artwork"]?.front_default,
-          },
-        },
-      },
-    };
+    if (!result.success) {
+      const errorResult = result as { success: false; error: string };
+      if (errorResult.error === "Pokemon not found") {
+        return createApiError(
+          ERROR_MESSAGES.POKEMON_NOT_FOUND,
+          HTTP_STATUS.NOT_FOUND
+        );
+      }
+      return createApiError(
+        errorResult.error,
+        HTTP_STATUS.INTERNAL_SERVER_ERROR
+      );
+    }
 
-    return NextResponse.json(pokemon);
+    return createApiResponse(result.data, HTTP_STATUS.OK);
   } catch (error) {
     console.error("Failed to fetch pokemon details:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch pokemon details" },
-      { status: 500 }
+    return createApiError(
+      ERROR_MESSAGES.POKEMON_DETAILS_FAILED,
+      HTTP_STATUS.INTERNAL_SERVER_ERROR
     );
   }
 }
+
+export const GET = getPokemonDetailsHandler;

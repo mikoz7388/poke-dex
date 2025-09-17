@@ -3,15 +3,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
-import { Pokemon } from "@/lib/api/pokemon";
-import { getPokemonImageUrl } from "@/lib/utils/getPokemonImageUrl";
+import { PokemonListItem } from "@/lib/types/api";
 import {
   usePokemonContext,
   pokemonToSearchResult,
 } from "@/lib/contexts/pokemon-context";
+import { getPokemonImageUrl } from "@/lib/utils/api";
 
 interface PokemonCardProps {
-  pokemon: Pokemon;
+  pokemon: PokemonListItem;
 }
 
 export function PokemonCard({ pokemon }: PokemonCardProps) {
@@ -27,7 +27,7 @@ export function PokemonCard({ pokemon }: PokemonCardProps) {
         <CardContent className="p-4 flex flex-col items-center">
           <div className="relative w-32 h-32">
             <Image
-              src={getPokemonImageUrl(pokemon)}
+              src={getPokemonImageUrl(pokemon.id)}
               alt={pokemon.name}
               fill
               sizes="(max-width: 768px) 100vw, 128px"

@@ -6,7 +6,7 @@ import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPokemonDetails } from "@/lib/api/pokemon";
-import { getPokemonImageUrl } from "@/lib/utils/getPokemonImageUrl";
+import { getPokemonImageUrl } from "@/lib/utils/api";
 
 export async function generateMetadata({
   params,
@@ -68,7 +68,7 @@ export default async function PokemonDetailsPage({
             <div className="flex justify-center">
               <div className="relative w-64 h-64">
                 <Image
-                  src={getPokemonImageUrl(pokemon)}
+                  src={getPokemonImageUrl(pokemon.id)}
                   alt={pokemon.name}
                   fill
                   sizes="(max-width: 768px) 100vw, 256px"
